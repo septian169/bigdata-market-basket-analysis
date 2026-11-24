@@ -1,0 +1,13 @@
+
+# Big Data Processing
+pyspark==3.5.6
+
+# Data Analysis
+pandas
+numpy
+
+# Data Visualization
+matplotlib
+
+# Notebook Environment
+jupyter
