@@ -34,6 +34,29 @@ services:
       - hadoop
     restart: unless-stopped
 
+  spark:
+    image: apache/spark:3.5.6
+    container_name: bigdata-spark
+    hostname: spark
+    depends_on:
+      - namenode
+      - datanode
+    working_dir: /opt/project
+    environment:
+      HADOOP_CONF_DIR: /opt/spark/conf
+    ports:
+      - "4041:4040"
+    volumes:
+      - ./data:/opt/project/data
+      - ./scripts:/opt/project/scripts
+      - ./results:/opt/project/results
+      - ./docker/hadoop/core-site.xml:/opt/spark/conf/core-site.xml:ro
+      - ./docker/hadoop/hdfs-site.xml:/opt/spark/conf/hdfs-site.xml:ro
+    command: ["/bin/bash", "-lc", "tail -f /dev/null"]
+    networks:
+      - hadoop
+    restart: unless-stopped
+
 networks:
   hadoop:
     driver: bridge
