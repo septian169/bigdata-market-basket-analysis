@@ -1,0 +1,29 @@
+{
+  "run_name": "baseline",
+  "parameters": {
+    "min_support": 0.01,
+    "min_confidence": 0.4,
+    "min_items_per_basket": 1,
+    "num_partitions": 8
+  },
+  "data": {
+    "baskets_total": 275889,
+    "baskets_used": 275889,
+    "frequent_itemsets": 50,
+    "association_rules": 0
+  },
+  "timing_seconds": {
+    "prepare": 5.044,
+    "fit": 1.85,
+    "labeling": 1.51,
+    "collect_rules": 0.78,
+    "write_hdfs": 1.119,
+    "total": 12.165
+  },
+  "paths": {
+    "baskets_input": "hdfs://namenode:9000/user/falah/processed/baskets",
+    "itemsets_hdfs": "hdfs://namenode:9000/user/falah/results/fpgrowth/baseline/frequent_itemsets",
+    "rules_hdfs": "hdfs://namenode:9000/user/falah/results/fpgrowth/baseline/association_rules",
+    "csv_dir": "results/fpgrowth/baseline"
+  }
+}

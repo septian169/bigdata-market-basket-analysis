@@ -1,0 +1,29 @@
+{
+  "run_name": "confidence_02",
+  "parameters": {
+    "min_support": 0.01,
+    "min_confidence": 0.2,
+    "min_items_per_basket": 1,
+    "num_partitions": 8
+  },
+  "data": {
+    "baskets_total": 275889,
+    "baskets_used": 275889,
+    "frequent_itemsets": 50,
+    "association_rules": 2
+  },
+  "timing_seconds": {
+    "prepare": 4.932,
+    "fit": 1.806,
+    "labeling": 1.534,
+    "collect_rules": 1.02,
+    "write_hdfs": 1.119,
+    "total": 12.277
+  },
+  "paths": {
+    "baskets_input": "hdfs://namenode:9000/user/falah/processed/baskets",
+    "itemsets_hdfs": "hdfs://namenode:9000/user/falah/results/fpgrowth/confidence_02/frequent_itemsets",
+    "rules_hdfs": "hdfs://namenode:9000/user/falah/results/fpgrowth/confidence_02/association_rules",
+    "csv_dir": "results/fpgrowth/confidence_02"
+  }
+}
