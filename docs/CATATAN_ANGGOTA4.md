@@ -301,3 +301,103 @@ Grid utama Fase 4 boleh menggunakan support `{0.010, 0.005, 0.0025}` dengan aman
 - `experiment_runs.csv` berisi 5 baris: r02 (success), exp_test_timeout (timeout), P1 (success), P2 (success), P3 (failed) — semua tercatat.
 
 **Status Fase 3:** selesai. Batas bawah support ditetapkan `0.0025`. Fase 4 belum dimulai dan menunggu konfirmasi terpisah.
+
+---
+
+## Fase 4 — Grid Utama & Repetisi
+
+**Tanggal:** 27 November 2026
+**Branch eksperimen:** `anggota-4-eksperimen`
+
+### Kondisi pra-grid
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Docker & 3 container | ✅ Up |
+| DNS Spark → NameNode | `namenode` → `172.21.0.2` ✅ |
+| HDFS baskets + cleaned_transactions | ✅ ada |
+| Dependensi container (`PYTHONPATH=/tmp/python-packages`) | ✅ `deps OK` |
+| Orphan spark-submit sebelum grid | `none` (tidak ada proses java) ✅ |
+| Spark UI `http://localhost:4041` sebelum grid | tidak ada app aktif (bersih) ✅ |
+| Hash script `fpgrowth_analysis.py` | tetap `913070F9...9E60` ✅ |
+
+### Identifikasi run belum dijalankan (dry-run `--batch --skip-existing --dry-run`)
+
+Dry-run mengembalikan **19 skenario** belum dijalankan. Dari 25 skenario manifest:
+
+- Sudah dijalankan lebih awal: `exp_repro_s0p010_c0p40_r01/r02`, `exp_repro_s0p010_c0p20_r01`, `exp_s0p005_c0p20_r01` (P1), `exp_s0p0025_c0p20_r01` (P2), `exp_s0p001_c0p20_r01` (P3, **failed**).
+- **Dilewati dengan sengaja:** `exp_s0p001_c0p40_r01` — support 0.001 berada di bawah batas bawah (0.0025) yang ditetapkan Fase 3 karena P3 OOM. Tidak dijalankan ulang, tidak dihapus dari manifest.
+- **Dijalankan Fase 4: 18 run** satu-satu via `--run <name>` (tanpa `--batch`), urutan: support 0.01 (conf 0.5 → 0.3 → 0.1, lalu rep anchor) → support 0.005 (conf 0.4 rep 1–3, lalu conf 0.2 rep 2–3) → support 0.0025 (conf 0.4 rep 1–3, lalu conf 0.2 rep 2–3) → sensitivitas `min_items=2` paling akhir.
+
+**CEK aturan conf 0.1:** manifest **tidak** berisi kombinasi `0.0025 + 0.1` maupun `0.005 + 0.1`. Satu-satunya conf 0.1 ada pada support 0.01 (`exp_s0p010_c0p10_r01`) yang dijalankan pada grup pertama (anchor warm-up, volume kecil: 50 itemsets). Hasilnya **tidak OOM** — 4 rules, exit 0.
+
+### Spark UI antar support level
+
+Sebelum memulai support 0.005, 0.0025, dan tahap sensitivitas, diverifikasi: tidak ada proses java/spark-submit aktif dan `http://localhost:4041` tidak melayani app (HTTP 000) → **bersih, tidak ada lingering jobs**.
+
+### Tabel hasil grid (semua run Fase 4, `min_items_per_basket=1` kecuali sens_)
+
+| run_name | support | confidence | rep | status | itemsets | rules | wall_clock (s) | N (baskets_used) |
+|---|---:|---:|---:|---|---:|---:|---:|---:|
+| `exp_s0p010_c0p50_r01` | 0.010 | 0.50 | 1 | success | 50 | 0 | 29.521 | 275.889 |
+| `exp_s0p010_c0p30_r01` | 0.010 | 0.30 | 1 | success | 50 | 0 | 27.853 | 275.889 |
+| `exp_s0p010_c0p10_r01` | 0.010 | 0.10 | 1 | success | 50 | 4 | 21.299 | 275.889 |
+| `exp_repro_s0p010_c0p40_r03` | 0.010 | 0.40 | 3 | success | 50 | 0 | 21.019 | 275.889 |
+| `exp_repro_s0p010_c0p20_r02` | 0.010 | 0.20 | 2 | success | 50 | 2 | 21.019 | 275.889 |
+| `exp_repro_s0p010_c0p20_r03` | 0.010 | 0.20 | 3 | success | 50 | 2 | 22.898 | 275.889 |
+| `exp_s0p005_c0p40_r01` | 0.005 | 0.40 | 1 | success | 145 | 3 | 24.188 | 275.889 |
+| `exp_s0p005_c0p40_r02` | 0.005 | 0.40 | 2 | success | 145 | 3 | 23.342 | 275.889 |
+| `exp_s0p005_c0p40_r03` | 0.005 | 0.40 | 3 | success | 145 | 3 | 23.966 | 275.889 |
+| `exp_s0p005_c0p20_r02` | 0.005 | 0.20 | 2 | success | 145 | 22 | 23.197 | 275.889 |
+| `exp_s0p005_c0p20_r03` | 0.005 | 0.20 | 3 | success | 145 | 22 | 24.913 | 275.889 |
+| `exp_s0p0025_c0p40_r01` | 0.0025 | 0.40 | 1 | success | 411 | 8 | 31.750 | 275.889 |
+| `exp_s0p0025_c0p40_r02` | 0.0025 | 0.40 | 2 | success | 411 | 8 | 32.364 | 275.889 |
+| `exp_s0p0025_c0p40_r03` | 0.0025 | 0.40 | 3 | success | 411 | 8 | 31.716 | 275.889 |
+| `exp_s0p0025_c0p20_r02` | 0.0025 | 0.20 | 2 | success | 411 | 54 | 31.770 | 275.889 |
+| `exp_s0p0025_c0p20_r03` | 0.0025 | 0.20 | 3 | success | 411 | 54 | 38.537 | 275.889 |
+| `sens_s0p005_c0p20_min2_r01` | 0.005 | 0.20 | 1 (min_items=2) | success | 202 | 30 | 31.984 | **215.519** |
+| `sens_s0p005_c0p20_min2_r02` | 0.005 | 0.20 | 2 (min_items=2) | success | 202 | 30 | 32.506 | **215.519** |
+
+Catatan: run rep 1 untuk `0.010/0.40` (`exp_repro_s0p010_c0p40_r01`, 50/0, 25.837 s), `0.010/0.20` (`exp_repro_s0p010_c0p20_r01`, 50/2, 23.118 s), `0.005/0.20` (P1, 145/22, 33.449 s), dan `0.0025/0.20` (P2, 411/54, 36.357 s) dijalankan pada Fase 1/3 dan tetap dihitung sebagai rep 1 skenario masing-masing.
+
+### Wall-clock median + range per skenario (min_items=1)
+
+| Skenario (support × conf) | n | median (s) | range (s) |
+|---|---:|---:|---|
+| 0.010 × 0.50 | 1 | 29.521 | [29.521, 29.521] |
+| 0.010 × 0.40 | 3 (r01–r03) | 22.222 | [21.019, 25.837] |
+| 0.010 × 0.30 | 1 | 27.853 | [27.853, 27.853] |
+| 0.010 × 0.20 | 3 (r01–r03) | 22.898 | [21.019, 23.118] |
+| 0.010 × 0.10 | 1 | 21.299 | [21.299, 21.299] |
+| 0.005 × 0.40 | 3 | 23.966 | [23.342, 24.188] |
+| 0.005 × 0.20 | 3 | 24.913 | [23.197, 33.449] |
+| 0.0025 × 0.40 | 3 | 31.750 | [31.716, 32.364] |
+| 0.0025 × 0.20 | 3 | 36.357 | [31.770, 38.537] |
+| 0.005 × 0.20, min_items=2 | 2 | 32.245 | [31.984, 32.506] |
+
+### Run yang failed / tidak dijalankan
+
+| run_name | status | symptom |
+|---|---|---|
+| `exp_s0p001_c0p20_r01` (Fase 3, P3) | `failed`, exit 52, wall 70.153 s | `java.lang.OutOfMemoryError: Java heap space` di stage 24 saat labeling (`ExternalAppendOnlyMap.insertAll` → `SizeEstimator.estimate`); min count 276 melampaui heap ~434 MiB |
+| `exp_s0p001_c0p40_r01` | **tidak dijalankan** | support 0.001 di bawah batas bawah 0.0025 (keputusan Fase 3); sengaja tidak dipaksa |
+
+**Tidak ada run baru yang failed/OOM pada Fase 4.** Semua 18 run exit code 0. Runner otomatis stop saat ada failure (tanpa `--continue-on-error`), dan memang tidak ada failure sehingga grid berjalan penuh.
+
+### Verifikasi monotonicity & integritas (setelah grid)
+
+| Check | Hasil | Bukti |
+|---|---|---|
+| 7a itemsets: 0.01 ⊆ 0.005 ⊆ 0.0025 | **LULUS** | count 50 ≤ 145 ≤ 411; subset check via `items_ids`: itemsets(0.01) ⊆ itemsets(0.005) = True, itemsets(0.005) ⊆ itemsets(0.0025) = True |
+| 7b rules per support, conf 0.5→0.1 tidak turun | **LULUS** | 0.01: 0 ≤ 0 ≤ 0 ≤ 2 ≤ 4; 0.005: 3 ≤ 22; 0.0025: 8 ≤ 54 |
+| 7c itemset identik untuk semua conf pada support sama | **LULUS** (sebagai set baris) | hash baris-terurut per support: 0.01 = `16A656AE...`, 0.005 = `C72ECB8E...`, 0.0025 = `694F3FA7...`, masing-masing satu hash untuk semua run/conf pada support itu. Lihat catatan di bawah tentang raw-byte |
+| 7d N konsisten | **LULUS** | semua min_items=1 → `baskets_used=275.889`; min_items=2 → `215.519` |
+| 7e baseline diff | **EMPTY** | `git diff --exit-code -- results/fpgrowth/baseline results/fpgrowth/confidence_02` → exit 0 |
+| Script beku | ✅ | `fpgrowth_analysis.py` SHA-256 tetap `913070F9...9E60` |
+| Orphan spark-submit setelah grid | **none** | tidak ada proses java di container saat grid selesai |
+
+**Catatan 7c (raw-byte vs set):** pada support 0.01, hash raw (CRLF-normalized) semua run = `85D036C184416130...E16BB`, **identik dengan hash baseline** Fase 1. Pada support 0.005 dan 0.0025, hash raw antar run berbeda, tetapi hash baris-terurut (set-of-rows) **identik** untuk semua conf pada support yang sama → itemset memang identik (audit E.5 terpenuhi); perbedaan raw hanya urutan baris karena tie pada `orderBy(freq DESC)` (Spark tidak menjamin urutan tie — konsisten dengan audit B.8). Ini bukan pelanggaran.
+
+**Hipotesis audit E.6 terkonfirmasi:** pada 0.01/0.1 memang ada tepat **4 rules** (2 arah milk→bananas + 2 arah bananas→milk), sesuai prediksi aritmetika (conf 0.1157 dan 0.1004).
+
+**Status Fase 4:** selesai. Semua skenario grid utama punya `summary.json` + `_meta.json`, anchor 0.01 punya 3 rep, monotonicity LULUS, baseline utuh. Fase 5 **belum dimulai** dan menunggu konfirmasi terpisah.
