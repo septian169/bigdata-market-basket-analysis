@@ -220,10 +220,10 @@
       "stderr": "ERROR: Folder output sudah ada, run ditolak: C:\\Source-Code\\python\\bigdata-fp\\results\\fpgrowth\\exp_repro_s0p010_c0p40_r02\n"
     },
     "dry_run_new_output": {
-      "command": "python scripts/run_fpgrowth_experiments.py --run exp_repro_s0p010_c0p40_r02 --dry-run",
-      "exit_code": 2,
-      "stdout": "",
-      "stderr": "ERROR: Folder output sudah ada, run ditolak: C:\\Source-Code\\python\\bigdata-fp\\results\\fpgrowth\\exp_repro_s0p010_c0p40_r02\n"
+      "command": "python scripts/run_fpgrowth_experiments.py --run exp_repro_s0p010_c0p40_r03 --dry-run",
+      "exit_code": 0,
+      "stdout": "[DRY RUN]\nrun_name: exp_repro_s0p010_c0p40_r03\ncommand: docker exec -w /opt/project -e PYTHONPATH=/tmp/python-packages bigdata-spark /opt/spark/bin/spark-submit --master local[*] /opt/project/scripts/fpgrowth_analysis.py --results-dir /opt/project/results/fpgrowth --min-support 0.01 --min-confidence 0.4 --min-items-per-basket 1 --num-partitions 8 --run-name exp_repro_s0p010_c0p40_r03\ntimeout_seconds: 1800\n",
+      "stderr": ""
     }
   },
   "integrity": {
