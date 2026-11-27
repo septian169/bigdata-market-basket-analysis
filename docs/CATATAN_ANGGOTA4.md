@@ -108,6 +108,8 @@ Hash di atas adalah bukti kesamaan **setelah normalisasi**, bukan klaim bahwa ke
 
 - `experiments/fpgrowth_scenarios.csv` — manifest 25 skenario (reproduksi, pilot support rendah, grid confidence, repetisi grid support, dan sensitivitas `min_items_per_basket=2`).
 - `scripts/run_fpgrowth_experiments.py` — runner dengan preflight, guard nama run, guard folder output yang sudah ada, penanganan timeout, penulisan `_meta.json`, dan update `results/fpgrowth/_summary/experiment_runs.csv`.
+- `results/fpgrowth/_summary/phase2_evidence.json` — snapshot metadata normal/timeout, hasil guard, aggregate, hash, dan bukti integritas sebelum folder timeout dihapus.
+- Commit implementasi Fase 2: `4a11dc8` (`feat(anggota4): tambah manifest skenario dan runner eksperimen`).
 
 ### Bukti uji runner
 
@@ -118,10 +120,10 @@ Hash di atas adalah bukti kesamaan **setelah normalisasi**, bukan klaim bahwa ke
   - `--run exp_repro_s0p010_c0p40_r01 --dry-run` → exit 2 dengan pesan folder output sudah ada.
 - **Run normal `exp_repro_s0p010_c0p40_r02`**
   - `summary.json` menghasilkan `frequent_itemsets: 50`, `association_rules: 0`.
-  - `_meta.json`: `status=success`, `exit_code=0`, `timeout_seconds=1800`, `wall_clock_seconds=26.253`.
+  - `_meta.json`: `status=success`, `exit_code=0`, `timeout_seconds=1800`, `wall_clock_seconds=22.222`.
   - `results/fpgrowth/_summary/experiment_runs.csv` memiliki baris `success` untuk run ini.
 - **Uji timeout `exp_test_timeout --timeout-seconds 5`**
-  - `_meta.json`: `status=timeout`, `exit_code=null`, `timeout_seconds=5`, `wall_clock_seconds=6.418`, `spark_processes_after_timeout=none`.
+  - `_meta.json`: `status=timeout`, `exit_code=null`, `timeout_seconds=5`, `wall_clock_seconds=6.481`, `spark_processes_after_timeout=none`.
   - `timeout_cleanup_commands` mencatat dua perintah pkill (`pkill -9 -f spark-submit || true` dan `pkill -9 -f org.apache.spark.deploy.SparkSubmit || true`).
   - Setelah inspeksi metadata, folder `results/fpgrowth/exp_test_timeout/` dihapus; baris `timeout` tetap tercatat di `experiment_runs.csv`.
 - **Hash & integritas**
