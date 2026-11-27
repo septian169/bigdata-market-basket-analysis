@@ -42,6 +42,12 @@ Kedua konfirmasi di atas dicatat sebagai **pending** dan belum boleh dianggap te
 
 ## Fase 1 — Verifikasi Lingkungan & Reproduksi Baseline
 
+### Caveat Fase 1 yang disetujui
+
+1. **Volume HDFS baru = initialization, bukan reset data lama.** Volume NameNode/DataNode yang pertama kali dipakai pada sesi ini belum terformat; formatting volume kosong tersebut adalah initialization namespace. Setelah preprocessing dijalankan kembali, artefak hasil normalisasi (`baskets` dan `cleaned_transactions`) diverifikasi cocok dengan spesifikasi yang diharapkan.
+2. **Interpretasi timing cold-start.** Wall-clock Fase 1 mencakup cold start, initialization volume HDFS baru, JVM warm-up, dan kondisi OS cache yang belum terbentuk. Angka timing artefak baseline tidak boleh disajikan sebagai waktu runtime FP-Growth yang representatif untuk run berikutnya.
+3. **Semantik hash itemset empat arah.** Keempat file `frequent_itemsets.csv` (baseline, confidence_02, r01 baseline, r01 confidence_02) diuji kesamaannya setelah normalisasi line ending ke CRLF; hasil yang cocok adalah kesamaan setelah normalisasi tersebut, bukan klaim perbandingan raw-byte sebelum normalisasi.
+
 **Tanggal:** 27 November 2026
 **Branch eksperimen:** `anggota-4-eksperimen`
 **Commit dokumen:** `17ffb3c` (guard diff terhadap baseline `2ffaf33`)
@@ -74,7 +80,7 @@ Kedua run menghasilkan exit code 0, tidak mengalami OOM/timeout/crash, dan tidak
 
 ### Verifikasi hash itemset
 
-Keempat file berikut memiliki SHA-256 yang sama:
+Keempat file berikut memiliki SHA-256 yang sama **setelah line ending dinormalisasi ke CRLF untuk perbandingan**:
 
 `85D036C184416130F223839A8099C25D4C19B43E547283318285D5AABF3E16BB`
 
@@ -82,6 +88,8 @@ Keempat file berikut memiliki SHA-256 yang sama:
 - `results/fpgrowth/exp_repro_s0p010_c0p20_r01/frequent_itemsets.csv`
 - `results/fpgrowth/baseline/frequent_itemsets.csv`
 - `results/fpgrowth/confidence_02/frequent_itemsets.csv`
+
+Hash di atas adalah bukti kesamaan **setelah normalisasi**, bukan klaim bahwa keempat file identik byte-for-byte sebelum normalisasi.
 
 ### Integritas baseline dan guard perubahan
 
@@ -91,3 +99,35 @@ Keempat file berikut memiliki SHA-256 yang sama:
 - `scripts/fpgrowth_analysis.py` tetap beku; tidak ada perubahan kode pada Fase 1.
 
 **Status Fase 1:** selesai dan terverifikasi. Fase 2 belum dimulai dan tetap memerlukan konfirmasi terpisah.
+
+---
+
+## Fase 2 — Manifest Skenario & Runner Eksperimen
+
+### Artefak yang dibuat
+
+- `experiments/fpgrowth_scenarios.csv` — manifest 25 skenario (reproduksi, pilot support rendah, grid confidence, repetisi grid support, dan sensitivitas `min_items_per_basket=2`).
+- `scripts/run_fpgrowth_experiments.py` — runner dengan preflight, guard nama run, guard folder output yang sudah ada, penanganan timeout, penulisan `_meta.json`, dan update `results/fpgrowth/_summary/experiment_runs.csv`.
+
+### Bukti uji runner
+
+- **Dry-run & guard nama terlarang**
+  - `python scripts/run_fpgrowth_experiments.py --run exp_repro_s0p010_c0p40_r02 --dry-run` → exit 0 dan menampilkan perintah `spark-submit`.
+  - `--run baseline` → exit 2 dengan pesan `ERROR: nama run terlarang: baseline. ...`
+  - `--run confidence_02` → exit 2 dengan pesan `ERROR: nama run terlarang: confidence_02. ...`
+  - `--run exp_repro_s0p010_c0p40_r01 --dry-run` → exit 2 dengan pesan folder output sudah ada.
+- **Run normal `exp_repro_s0p010_c0p40_r02`**
+  - `summary.json` menghasilkan `frequent_itemsets: 50`, `association_rules: 0`.
+  - `_meta.json`: `status=success`, `exit_code=0`, `timeout_seconds=1800`, `wall_clock_seconds=26.253`.
+  - `results/fpgrowth/_summary/experiment_runs.csv` memiliki baris `success` untuk run ini.
+- **Uji timeout `exp_test_timeout --timeout-seconds 5`**
+  - `_meta.json`: `status=timeout`, `exit_code=null`, `timeout_seconds=5`, `wall_clock_seconds=6.418`, `spark_processes_after_timeout=none`.
+  - `timeout_cleanup_commands` mencatat dua perintah pkill (`pkill -9 -f spark-submit || true` dan `pkill -9 -f org.apache.spark.deploy.SparkSubmit || true`).
+  - Setelah inspeksi metadata, folder `results/fpgrowth/exp_test_timeout/` dihapus; baris `timeout` tetap tercatat di `experiment_runs.csv`.
+- **Hash & integritas**
+  - `scripts/preprocess_data.py` SHA-256 = `61EC05BFA0789A9B3D5F41FB2DE3047472A0649D92C011EC53E86CC957342777` (sesuai, tidak ada version mismatch).
+  - `scripts/fpgrowth_analysis.py` tetap beku di `913070F942C6B38FA4DF3FADB5362C8FB4A42B783DC8BB57D73B8FEF2DB29E60`.
+  - `git diff` terhadap `results/fpgrowth/baseline` dan `results/fpgrowth/confidence_02` tetap kosong.
+  - `git show --stat 36dc568` mengonfirmasi file reproduksi CSV itemset dari Fase 1 sudah masuk commit tersebut.
+
+**Status Fase 2:** selesai. Fase 3 belum dimulai dan menunggu konfirmasi terpisah.
