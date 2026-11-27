@@ -401,3 +401,83 @@ Catatan: run rep 1 untuk `0.010/0.40` (`exp_repro_s0p010_c0p40_r01`, 50/0, 25.83
 **Hipotesis audit E.6 terkonfirmasi:** pada 0.01/0.1 memang ada tepat **4 rules** (2 arah milk→bananas + 2 arah bananas→milk), sesuai prediksi aritmetika (conf 0.1157 dan 0.1004).
 
 **Status Fase 4:** selesai. Semua skenario grid utama punya `summary.json` + `_meta.json`, anchor 0.01 punya 3 rep, monotonicity LULUS, baseline utuh. Fase 5 **belum dimulai** dan menunggu konfirmasi terpisah.
+
+---
+
+## Fase 5 — Agregasi Hasil & Pembacaan Parquet Penuh
+
+**Tanggal:** 27 November 2026
+**Branch eksperimen:** `anggota-4-eksperimen`
+**Commit sebelum agregasi:** `c55125b` (`docs(anggota4): catat hasil grid Fase 4, monotonicity, hash itemset, dan verifikasi integritas`)
+**Commit script Fase 5:** `e76726f` (`feat(anggota4): tambah script agregasi dan inspeksi Parquet`)
+**Commit hasil agregasi:** `973dfb9` (`results(anggota4): aggregate Fase 5 dan rare strong rules`)
+
+### Housekeeping WAJIB sebelum agregasi
+
+Housekeeping dilakukan **sekali di awal Fase 5**, sebelum tabel agregat dibuat:
+
+1. `experiment_runs.csv` semula berisi **23 baris** data. `run_name` awal:
+   `exp_repro_s0p010_c0p40_r02`, `exp_test_timeout`, `exp_s0p005_c0p20_r01`, `exp_s0p0025_c0p20_r01`, `exp_s0p001_c0p20_r01`, `exp_s0p010_c0p50_r01`, `exp_s0p010_c0p30_r01`, `exp_s0p010_c0p10_r01`, `exp_repro_s0p010_c0p40_r03`, `exp_repro_s0p010_c0p20_r02`, `exp_repro_s0p010_c0p20_r03`, `exp_s0p005_c0p40_r01`, `exp_s0p005_c0p40_r02`, `exp_s0p005_c0p40_r03`, `exp_s0p005_c0p20_r02`, `exp_s0p005_c0p20_r03`, `exp_s0p0025_c0p40_r01`, `exp_s0p0025_c0p40_r02`, `exp_s0p0025_c0p40_r03`, `exp_s0p0025_c0p20_r02`, `exp_s0p0025_c0p20_r03`, `sens_s0p005_c0p20_min2_r01`, dan `sens_s0p005_c0p20_min2_r02`.
+2. `exp_repro_s0p010_c0p40_r01` dan `exp_repro_s0p010_c0p20_r01` **belum ada** di CSV. Keduanya dibackfill dari `summary.json` dengan `source=fase1_pre_runner`; field yang bersumber dari `_meta.json` (`exit_code`, `timeout_seconds`, `wall_clock_seconds`, `timestamp_utc`, dan `git_commit`) dibiarkan null/kosong.
+3. Baris uji `exp_test_timeout` dipindahkan dari `experiment_runs.csv` ke `results/fpgrowth/_summary/_test_evidence.csv`. Folder run uji tetap tidak ada dan bukti timeout tidak hilang.
+4. Baris P3 `exp_s0p001_c0p20_r01` **tetap ada** di aggregate dengan `status=failed` dan `exit_code=52` sebagai dokumentasi OOM.
+5. Final `experiment_runs.csv` berisi **24 baris**: 23 run sukses + 1 run failed. `exp_test_timeout` tidak lagi dihitung sebagai run eksperimen.
+
+### Script dan sumber data
+
+- `scripts/aggregate_fpgrowth_results.py` berjalan di **host** dan hanya memakai pandas + standard library (tanpa PySpark). Sumber utama adalah pemindaian folder `results/fpgrowth/*/summary.json` + `_meta.json`.
+- `scripts/inspect_parquet_results.py` berjalan **di container Spark** dan membaca Parquet HDFS penuh, mencetak count total serta distribusi panjang itemset, lalu dapat mengekspor seluruh rules/itemsets ke satu CSV host-mounted.
+- Aturan anti-truncation: CSV lokal hanya boleh dipakai bila total hasil `<= top_n=500`. Jika total lebih besar, agregator berhenti dengan permintaan ekspor penuh Parquet `rules_full_<run_name>.csv`/`itemsets_full_<run_name>.csv`.
+- Pada Fase 5 ini **tidak ada run dengan itemsets atau rules > 500**. Volume maksimum yang sukses adalah 411 itemsets dan 54 rules. Karena itu folder `_summary/full/` tidak dibuat dan tidak ada CSV penuh yang perlu di-commit.
+
+### Validasi pembacaan Parquet penuh
+
+Inspection Spark di dalam container (`spark-submit`, `local[*]`) memvalidasi count HDFS penuh terhadap `summary.json`:
+
+| Run | Itemsets Parquet penuh | Rules Parquet penuh | Distribusi panjang | Hasil |
+|---|---:|---:|---|---|
+| `exp_s0p005_c0p40_r01` | 145 | 3 | len 1 = 122; len 2 = 23 | count cocok |
+| `exp_s0p0025_c0p40_r01` | 411 | 8 | len 1 = 342; len 2 = 69 | count cocok |
+| `exp_s0p0025_c0p20_r01` | 411 | 54 | len 1 = 342; len 2 = 69 | count cocok |
+
+Skrip ekspor penuh juga diuji di container: untuk run 0.005/0.40, ekspor penuh menghasilkan 3 rules dan 145 itemsets (tanpa top-N), lalu part-file Spark digabungkan menjadi satu CSV. Test ini memakai `/tmp` container dan tidak menambah artefak ke `_summary/full/`.
+
+### Agregat yang dihasilkan
+
+| File | Isi |
+|---|---|
+| `experiment_runs.csv` | 24 run eksperimen; 23 sukses, P3 failed; `source` dan keberadaan `summary.json`/`_meta.json` diaudit |
+| `tabel_utama.csv` | 24 baris; parameter, support count efektif, N, itemsets, rules, dan breakdown panjang |
+| `tabel_kualitas_rule.csv` | 23 run sukses; lift min/median/max, confidence median, count lift > 1 dan lift ≥ 2 |
+| `tabel_waktu.csv` | 11 skenario; median + min/max + jumlah observasi untuk setiap stage dan wall-clock |
+| `top_rules.csv` | 20 rule global berbeda secara semantik, diurutkan lift menurun |
+| `rare_strong_rules.csv` | 3 rule 0.005/0.40 + 8 rule 0.0025/0.40, termasuk support count absolut |
+| `environment.json` | audit commit, branch, hash script/data, image + digest, versi runtime, host, partitions, dan N |
+
+Breakdown panjang itemset pada grid utama konsisten: support 0.01 → 48 len-1 + 2 len-2; support 0.005 → 122 len-1 + 23 len-2; support 0.0025 → 342 len-1 + 69 len-2. Tidak ada itemset len ≥ 3.
+
+### Catatan timing variance
+
+- Timing internal `summary.json` menggunakan `time.time()` dan **tidak monotonic**. Anomali `write_hdfs=-0.064 s` pada P2 (`exp_s0p0025_c0p20_r01`) tetap dipertahankan sebagai bukti, bukan dihapus atau dipaksa menjadi positif.
+- Wall-clock yang dipakai untuk perbandingan runtime berasal dari `_meta.json`, yang diukur runner dengan `time.monotonic()`/clock perf counter dan mencakup startup/shutdown Spark. Dua run Fase 1 tidak memiliki `_meta.json`, sehingga wall-clock mereka sengaja null dan `n_wall_clock` skenario 0.01/0.40 serta 0.01/0.20 adalah 2 dari 3 run.
+- Rentang wall-clock menunjukkan variance cold-start dan urutan run: 0.005/0.20 = 24.913 s median [23.197–33.449], 0.0025/0.40 = 31.750 s [31.716–32.364], 0.0025/0.20 = 36.357 s [31.770–38.537], dan sensitivitas min_items=2 = 32.245 s [31.984–32.506]. Angka ini bukan benchmark produksi; JVM warm-up, cache OS/HDFS, dan urutan eksekusi memengaruhi hasil.
+
+### Temuan ilmiah: rare but strong associations
+
+- Baseline `0.01/0.40` menghasilkan **0 rules**.
+- `0.005/0.40` menghasilkan **3 rules**, semuanya `confidence > 0.4`, dengan lift 3.993–4.191 dan support count absolut 1.545–2.347 basket.
+- `0.0025/0.40` menghasilkan **8 rules**, semuanya `confidence > 0.4`, dengan lift 3.993–4.746 dan support count absolut 697–2.347 basket. Support count 697 hanya sedikit di atas batas efektif 690 basket pada support 0.0025.
+- Detail antecedent, consequent, support, confidence, lift, dan support count absolut disimpan di `results/fpgrowth/_summary/rare_strong_rules.csv`.
+
+**Temuan: menurunkan support menghasilkan rare but strong associations (conf > 0.4) yang tidak terdeteksi di baseline**
+
+Interpretasi ini bersifat deskriptif: basket berasal dari panel 2.500 rumah tangga, item adalah `PRODUCT_ID`, dan Spark MLlib hanya menghasilkan consequent satu item. Lift bukan klaim kausalitas.
+
+### Verifikasi integritas dan status akhir Fase 5
+
+- `git diff --exit-code -- results/fpgrowth/baseline results/fpgrowth/confidence_02` → **kosong, exit 0**.
+- `scripts/fpgrowth_analysis.py` tetap SHA-256 `913070F942C6B38FA4DF3FADB5362C8FB4A42B783DC8BB57D73B8FEF2DB29E60`; `scripts/preprocess_data.py` dan `docker-compose.yml` tidak diubah.
+- Semua CSV agregat Fase 5 berukuran kecil (masing-masing < 4,5 KB); tidak ada file `_summary/full/` dan tidak ada perubahan `.gitignore` yang diperlukan.
+- `environment.json` mencatat Spark `3.5.6`, Scala `2.12.18`, Java `11.0.27`, Python container `3.8.10`, image Spark/Hadoop beserta digest, host i5-12450HX/12 logical CPU/RAM, `num_partitions=8`, serta N = 275.889 (dan 215.519 untuk min_items=2).
+
+**Status Fase 5:** selesai. Fase 6 **belum dimulai** dan tetap menunggu konfirmasi terpisah.
