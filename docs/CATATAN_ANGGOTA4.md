@@ -29,7 +29,7 @@ Status berikut masih memerlukan konfirmasi langsung dari anggota terkait:
 - **Anggota 3:** menjaga `scripts/fpgrowth_analysis.py` tetap beku selama eksperimen; mengonfirmasi item = `PRODUCT_ID` string, consequent satu item, serta baseline resmi 50/0.
 - **Anggota 2:** tidak mereset HDFS atau mengganti output `/user/falah/processed` selama eksperimen.
 
-Belum ada kanal komunikasi tim yang tersedia di repository, sehingga kedua konfirmasi di atas dicatat sebagai **pending** dan belum boleh dianggap terkonfirmasi. Eksekusi tetap berhenti setelah Fase 0 sampai konfirmasi tim diterima.
+Kedua konfirmasi di atas dicatat sebagai **pending** dan belum boleh dianggap terkonfirmasi. Repository GitHub mengidentifikasi akun `Rissal-10` sebagai author's commit FP-Growth dan `falahalkhalimi` sebagai author's commit preprocessing, tetapi authorship commit bukan konfirmasi eksplisit. Kanal komunikasi tim di luar repository tidak tersedia pada sesi ini, sehingga eksekusi tetap berhenti setelah Fase 0 sampai konfirmasi tim diterima.
 
 ### Catatan revisi yang disetujui dan akan diterapkan pada fase terkait
 
