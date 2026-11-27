@@ -133,3 +133,171 @@ Hash di atas adalah bukti kesamaan **setelah normalisasi**, bukan klaim bahwa ke
   - `git show --stat 36dc568` mengonfirmasi file reproduksi CSV itemset dari Fase 1 sudah masuk commit tersebut.
 
 **Status Fase 2:** selesai. Fase 3 belum dimulai dan menunggu konfirmasi terpisah.
+
+---
+
+## Fase 3 — Pilot Support Rendah
+
+**Tanggal:** 27 November 2026
+**Branch eksperimen:** `anggota-4-eksperimen`
+**Commit runner (saat dijalankan):** `e4560573c75dae113803965e09ce4540eb87f826`
+
+### Kondisi pra-pilot
+
+| Komponen | Nilai |
+|---|---|
+| Docker & 3 container | ✅ Up (`bigdata-spark`, `hadoop-namenode`, `hadoop-datanode`) |
+| DNS Spark → NameNode | `namenode` → `172.21.0.2` ✅ |
+| HDFS baskets | `/user/falah/processed/baskets` ✅ |
+| HDFS cleaned | `/user/falah/processed/cleaned_transactions` ✅ |
+| Spark UI | `http://localhost:4041` (aktif saat job berlangsung) ✅ |
+| Orphan spark-submit (pra-pilot) | `none` ✅ |
+| Baseline diff | `git diff` kosong, exit 0 ✅ |
+
+Semua tiga folder target pilot belum ada sebelum eksekusi — guard folder berlaku.
+
+---
+
+### Pilot P1 — `exp_s0p005_c0p20_r01` (minSupport=0.005, minConfidence=0.2)
+
+| Field | Nilai |
+|---|---|
+| **Status** | `success` |
+| exit_code | `0` |
+| **wall_clock_seconds** | **33.449 s** |
+| timeout_seconds | 1800 |
+| frequent_itemsets | **145** |
+| association_rules | **22** |
+| baskets_used | 275.889 |
+
+**Timing internal (`summary.json`):**
+
+| Stage | Detik |
+|---|---|
+| prepare | 11.869 |
+| fit | 4.076 |
+| labeling | 5.677 |
+| collect_rules | 3.557 |
+| write_hdfs | 0.606 |
+| **total** | **29.605** |
+
+**Orphan spark-submit setelah P1:** `none` ✅
+
+**Checkpoint P1:**
+- `itemset=145` ← jauh di bawah 50.000 → ✅ tidak stop
+- `wall_clock=33.4 s` ← jauh di bawah 10 menit → ✅ tidak stop
+- **→ Lanjut ke P2**
+
+---
+
+### Pilot P2 — `exp_s0p0025_c0p20_r01` (minSupport=0.0025, minConfidence=0.2)
+
+| Field | Nilai |
+|---|---|
+| **Status** | `success` |
+| exit_code | `0` |
+| **wall_clock_seconds** | **36.357 s** |
+| timeout_seconds | 1800 |
+| frequent_itemsets | **411** |
+| association_rules | **54** |
+| baskets_used | 275.889 |
+
+**Timing internal (`summary.json`):**
+
+| Stage | Detik |
+|---|---|
+| prepare | 6.942 |
+| fit | 3.915 |
+| labeling | 9.253 |
+| collect_rules | 8.514 |
+| write_hdfs | −0.064 ⚠️ |
+| **total** | **31.915** |
+
+> **Anomali `write_hdfs = −0.064 s`:** `fpgrowth_analysis.py` menggunakan `time.time()` (non-monotonic). Lompatan kecil clock menghasilkan delta negatif. Ini bukan kegagalan; exit code 0, total 31.9 s konsisten. Sudah dicatat sebagai temuan G30 dalam audit.
+
+**Stderr:** Tidak ada pesan GC overhead, shuffle spill, OOM, atau ExecutorLost.
+**Orphan spark-submit setelah P2:** `none` ✅
+
+**Checkpoint P2:**
+- `wall_clock=36.4 s` ← jauh di bawah 20 menit → ✅ tidak stop
+- Spark UI / stderr bersih dari GC overhead / shuffle spill → ✅ tidak stop
+- **→ Lanjut ke P3**
+
+---
+
+### Pilot P3 — `exp_s0p001_c0p20_r01` (minSupport=0.001, minConfidence=0.2)
+
+| Field | Nilai |
+|---|---|
+| **Status** | `failed` |
+| exit_code | `52` |
+| **wall_clock_seconds** | **70.153 s** |
+| timeout_seconds | 1800 |
+| frequent_itemsets | — (tidak dihasilkan; job aborted) |
+| association_rules | — |
+| Output lokal | Hanya `_meta.json` (tidak ada `summary.json`, `frequent_itemsets.csv`, `association_rules.csv`) |
+
+**Symptom eksplisit (dari `stderr_tail` di `_meta.json`):**
+
+```
+ERROR SparkUncaughtExceptionHandler: Uncaught exception in thread
+  [Executor task launch worker for task 6.0 in stage 24.0 (TID 107)]
+java.lang.OutOfMemoryError: Java heap space
+  at java.base/java.util.IdentityHashMap.resize(Unknown Source)
+  ...
+  at org.apache.spark.util.SizeEstimator$.estimate(SizeEstimator.scala:201)
+  at org.apache.spark.util.collection.SizeTracker.takeSample
+  at org.apache.spark.util.collection.ExternalAppendOnlyMap.insertAll
+  at org.apache.spark.Aggregator.combineCombinersByKey
+
+ERROR TaskSetManager: Task 3 in stage 24.0 failed 1 times; aborting job
+WARN  TaskSetManager: Lost task 2.0 in stage 24.0 (TID 103): TaskKilled
+        (Stage cancelled: ...OutOfMemoryError: Java heap space...)
+```
+
+**Diagnosis:** OOM terjadi di stage 24 selama fase `labeling`/`collect_rules` FP-Growth — tepatnya pada saat Spark mencoba mengestimasi ukuran append-only map di dalam `ExternalAppendOnlyMap.insertAll()`. Dengan minSupport=0.001, min count efektif hanya 276 basket (N=275.889 × 0.001), sehingga volume frequent itemsets meledak melampaui kapasitas heap driver/executor (`MemoryStore capacity 434.4 MiB`).
+
+**Orphan spark-submit setelah P3:** `none` ✅
+**Baris di `experiment_runs.csv`:** tercatat dengan `status=failed, exit_code=52` — **tidak dihapus**.
+
+**Keputusan checkpoint P3: "0.001 not feasible" — TIDAK dipaksa lanjut.**
+
+---
+
+### Keputusan Batas Bawah Support — Fase 3
+
+**Batas bawah support yang ditetapkan: `minSupport = 0.0025`**
+
+**Alasan konkret:**
+
+1. **P1 (0.005):** 145 itemsets, 22 rules, wall-clock 33.4 s — aman, overhead minimal.
+2. **P2 (0.0025):** 411 itemsets, 54 rules, wall-clock 36.4 s — masih aman, labeling dan collect_rules mulai terasa (masing-masing ~9 s), tetapi tidak ada tanda distress memori.
+3. **P3 (0.001):** `java.lang.OutOfMemoryError: Java heap space` di stage 24 (fase labeling/shuffle). Min count efektif 276 basket tidak cukup bagi heap 434.4 MiB (`MemoryStore`) milik container. Exit code 52 (bukan timeout) — kegagalan nyata, bukan fluke.
+
+**Kesimpulan:** support 0.001 tidak layak pada mesin ini (Intel i5-12450HX, RAM container ≈ 5.6 GB, heap Spark default). Batas bawah aman adalah **0.0025** (min count ≈ 690 basket, itemsets terkontrol di 411).
+
+Grid utama Fase 4 boleh menggunakan support `{0.010, 0.005, 0.0025}` dengan aman.
+
+---
+
+### Tabel Timing 3 Pilot
+
+| Pilot | minSupport | Min count | itemsets | rules | wall-clock (s) | total internal (s) | Status |
+|---|---:|---:|---:|---:|---:|---:|---|
+| P1 `exp_s0p005_c0p20_r01` | 0.005 | 1.380 | 145 | 22 | **33.449** | 29.605 | ✅ success |
+| P2 `exp_s0p0025_c0p20_r01` | 0.0025 | 690 | 411 | 54 | **36.357** | 31.915 | ✅ success |
+| P3 `exp_s0p001_c0p20_r01` | 0.001 | 276 | — | — | **70.153** | — | ❌ failed (OOM) |
+
+> Wall-clock mencakup JVM startup, HDFS I/O, shutdown. `total` adalah waktu internal skrip (`summary.json`).
+> Min count = ⌈minSupport × N⌉, N = 275.889.
+
+---
+
+### Verifikasi integritas pasca-Fase 3
+
+- `git diff -- results/fpgrowth/baseline results/fpgrowth/confidence_02` → **kosong, exit 0** ✅
+- `scripts/fpgrowth_analysis.py` SHA-256 tetap `913070F9...9E60` ✅
+- Orphan spark-submit setelah seluruh pilot: **none** ✅
+- `experiment_runs.csv` berisi 5 baris: r02 (success), exp_test_timeout (timeout), P1 (success), P2 (success), P3 (failed) — semua tercatat.
+
+**Status Fase 3:** selesai. Batas bawah support ditetapkan `0.0025`. Fase 4 belum dimulai dan menunggu konfirmasi terpisah.
