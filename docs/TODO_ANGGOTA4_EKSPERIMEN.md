@@ -193,9 +193,12 @@
   ```
 
 **Checkpoint Fase 1:**
+- ✅ **TERPENUHI (27 November 2026):** `exp_repro_s0p010_c0p40_r01` menghasilkan 50/0 dan `exp_repro_s0p010_c0p20_r01` menghasilkan 50/2; baseline asli `git diff` kosong.
 - ✅ Lanjut ke Fase 2 jika: 50/0 dan 50/2 terkonfirmasi, baseline asli `git diff` kosong
 - 🛑 STOP dan investigasi jika: itemset bukan 50 (koordinasi Anggota 2 tentang HDFS), rules bukan 0/2 (cek parameter), baseline file berubah (rollback segera)
 - 🛑 STOP jika: OOM atau Spark crash pada skenario 0.01 (catat error)
+
+> **Status 27 November 2026:** environment Docker/HDFS terverifikasi, kedua run selesai tanpa OOM/timeout/crash, keempat hash itemset cocok dengan `85D036C184416130F223839A8099C25D4C19B43E547283318285D5AABF3E16BB`, dan wall-clock tercatat di `docs/CATATAN_ANGGOTA4.md`. **Fase 2 tetap belum dimulai dan menunggu konfirmasi terpisah.**
 
 ---
 
