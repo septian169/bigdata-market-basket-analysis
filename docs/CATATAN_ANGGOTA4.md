@@ -473,6 +473,32 @@ Breakdown panjang itemset pada grid utama konsisten: support 0.01 → 48 len-1 +
 
 Interpretasi ini bersifat deskriptif: basket berasal dari panel 2.500 rumah tangga, item adalah `PRODUCT_ID`, dan Spark MLlib hanya menghasilkan consequent satu item. Lift bukan klaim kausalitas.
 
+### Quick check Fase 0 (pra-Fase 6) — klarifikasi "rare but strong"
+
+**a. Distribusi consequent pada rare rules.** Grup `consequent_ids` pada `association_rules.csv`:
+
+| Run | Consequent unik | Jumlah rule |
+|---|---|---:|
+| `exp_s0p005_c0p40_r01` | hanya `1082185` (BANANAS) | 3 |
+| `exp_s0p0025_c0p40_r01` | hanya `1082185` (BANANAS) | 8 |
+
+**Tidak ada consequent lain.** Seluruh 11 rule instance ber-consequent BANANAS (`1082185`).
+
+**b. Duplikasi semantik `rare_strong_rules.csv`.** Tiga antecedent (`866211` GRAPES WHITE, `1127831` STRAWBERRIES, `878996` GRAPES RED) muncul pada **dua** support (0.005 **dan** 0.0025), sehingga berkas berisi **11 rule instances** tetapi hanya **8 unique associations**. Ini **bukan konflik data**: nilai support/confidence/lift ketiganya identik di kedua skenario, jadi yang terduplikasi adalah baris, bukan temuan. Delapan antecedent unik:
+`820165` (ORANGES NAVELS ALL), `866211` (GRAPES WHITE), `878996` (GRAPES RED), `901062` (APPLES GALA BULK&BAG), `909714` (APPLES GRANNY SMITH BULK&BAG), `1023720` (PEACHES YELLOW FLESH), `1024306` (CANTALOUPE WHOLE), `1127831` (STRAWBERRIES) — semua → BANANAS.
+
+### Lima klarifikasi framing (revisi CATATAN Fase 5)
+
+1. **Koreksi framing "rare but strong".** Bukan karena confidence rendah yang tersembunyi, tetapi karena **itemset support** di bawah 0.01 sehingga tidak pernah menjadi kandidat rule di baseline. *"Rule ini tidak dapat dihasilkan di baseline karena itemset antecedent+consequent gagal support threshold 0.01, meskipun confidence > 0.4. Ini mengonfirmasi minSupport sebagai gate pertama, bukan minConfidence."*
+
+2. **Flag top-1/top-2 lift ≈ 34.** `PRODUCT_ID` 8090537 dan 8090521 adalah varian soft drinks kemasan yang secara semantik hampir identik. Lift 34 **bukan** cross-sell bisnis, tetapi **substitusi/duplikasi produk** — dicatat sebagai *interpretive limitation*.
+
+3. **Highlight temuan fruit → bananas.** Seluruh 11 rule instance (`rare_strong_rules.csv`) ber-consequent BANANAS (`1082185`). Delapan antecedent unik adalah buah (apples gala, oranges, peaches, grapes white, cantaloupe, strawberries, apples granny, grapes red). Bananas berperan sebagai **hub/anchor fruit** pada data ini. Confidence 0.43–0.51, lift 3.99–4.75.
+
+4. **Highlight `len_ge3 = 0` di SEMUA skenario.** Tidak ada itemset 3+ produk bahkan pada support 0.0025 (690 basket). **Pairwise dominance** — konsisten dengan 21,88% basket 1 item dan granularitas `PRODUCT_ID` (92.015 produk unik).
+
+5. **Flag bias top-20.** Ke-20 top rules berasal dari `exp_s0p0025_c0p20_r01` karena lift sensitif terhadap support consequent. Ini matematis konsisten (bukan bug). Untuk interpretasi bisnis yang seimbang, gunakan panel fruit → bananas, bukan top-20 semata.
+
 ### Verifikasi integritas dan status akhir Fase 5
 
 - `git diff --exit-code -- results/fpgrowth/baseline results/fpgrowth/confidence_02` → **kosong, exit 0**.
