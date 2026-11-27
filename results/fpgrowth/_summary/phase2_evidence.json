@@ -1,0 +1,255 @@
+{
+  "phase": 2,
+  "generated_at_utc": "2026-11-27T14:17:22.496129+00:00",
+  "branch": "anggota-4-eksperimen",
+  "head_commit": "4a11dc8c587faa98f102f3338e30f361bf0d9496",
+  "manifest": {
+    "path": "experiments/fpgrowth_scenarios.csv",
+    "sha256": "E6FE12BD6B43FCC1C7E56E9EBEE3939F7F82307E870CFCAC713F178C3D64ED37",
+    "row_count": 25,
+    "run_names": [
+      "exp_repro_s0p010_c0p40_r01",
+      "exp_repro_s0p010_c0p40_r02",
+      "exp_repro_s0p010_c0p40_r03",
+      "exp_repro_s0p010_c0p20_r01",
+      "exp_repro_s0p010_c0p20_r02",
+      "exp_repro_s0p010_c0p20_r03",
+      "exp_s0p005_c0p40_r01",
+      "exp_s0p005_c0p20_r01",
+      "exp_s0p0025_c0p40_r01",
+      "exp_s0p0025_c0p20_r01",
+      "exp_s0p001_c0p40_r01",
+      "exp_s0p001_c0p20_r01",
+      "exp_s0p010_c0p50_r01",
+      "exp_s0p010_c0p30_r01",
+      "exp_s0p010_c0p10_r01",
+      "exp_s0p005_c0p40_r02",
+      "exp_s0p005_c0p40_r03",
+      "exp_s0p005_c0p20_r02",
+      "exp_s0p005_c0p20_r03",
+      "exp_s0p0025_c0p40_r02",
+      "exp_s0p0025_c0p40_r03",
+      "exp_s0p0025_c0p20_r02",
+      "exp_s0p0025_c0p20_r03",
+      "sens_s0p005_c0p20_min2_r01",
+      "sens_s0p005_c0p20_min2_r02"
+    ]
+  },
+  "hashes": {
+    "preprocess_data.py": {
+      "actual": "61EC05BFA0789A9B3D5F41FB2DE3047472A0649D92C011EC53E86CC957342777",
+      "expected": "61EC05BFA0789A9B3D5F41FB2DE3047472A0649D92C011EC53E86CC957342777",
+      "match": true
+    },
+    "fpgrowth_analysis.py": {
+      "actual": "913070F942C6B38FA4DF3FADB5362C8FB4A42B783DC8BB57D73B8FEF2DB29E60",
+      "expected": "913070F942C6B38FA4DF3FADB5362C8FB4A42B783DC8BB57D73B8FEF2DB29E60",
+      "match": true
+    },
+    "transaction_data.csv": "3A685C0729CEF664D634486189F774518B84F53CDE7CBF701A5963238692B476",
+    "product.csv": "7ECBCEC41E0F1E5A51B43A359965CC50DC5586A2B900A378B64032750FEDC949"
+  },
+  "normal_run": {
+    "summary": {
+      "run_name": "exp_repro_s0p010_c0p40_r02",
+      "parameters": {
+        "min_support": 0.01,
+        "min_confidence": 0.4,
+        "min_items_per_basket": 1,
+        "num_partitions": 8
+      },
+      "data": {
+        "baskets_total": 275889,
+        "baskets_used": 275889,
+        "frequent_itemsets": 50,
+        "association_rules": 0
+      },
+      "timing_seconds": {
+        "prepare": 9.146,
+        "fit": 4.12,
+        "labeling": 2.296,
+        "collect_rules": 1.288,
+        "write_hdfs": 0.95,
+        "total": 18.74
+      },
+      "paths": {
+        "baskets_input": "hdfs://namenode:9000/user/falah/processed/baskets",
+        "itemsets_hdfs": "hdfs://namenode:9000/user/falah/results/fpgrowth/exp_repro_s0p010_c0p40_r02/frequent_itemsets",
+        "rules_hdfs": "hdfs://namenode:9000/user/falah/results/fpgrowth/exp_repro_s0p010_c0p40_r02/association_rules",
+        "csv_dir": "/opt/project/results/fpgrowth/exp_repro_s0p010_c0p40_r02"
+      }
+    },
+    "metadata": {
+      "run_name": "exp_repro_s0p010_c0p40_r02",
+      "command": "docker exec -w /opt/project -e PYTHONPATH=/tmp/python-packages bigdata-spark /opt/spark/bin/spark-submit --master local[*] /opt/project/scripts/fpgrowth_analysis.py --results-dir /opt/project/results/fpgrowth --min-support 0.01 --min-confidence 0.4 --min-items-per-basket 1 --num-partitions 8 --run-name exp_repro_s0p010_c0p40_r02",
+      "timestamp_utc": "2026-11-27T14:16:08.953630+00:00",
+      "git_branch": "anggota-4-eksperimen",
+      "git_commit": "4a11dc8c587faa98f102f3338e30f361bf0d9496",
+      "script_sha256": "913070F942C6B38FA4DF3FADB5362C8FB4A42B783DC8BB57D73B8FEF2DB29E60",
+      "dataset_transaction_sha256": "3A685C0729CEF664D634486189F774518B84F53CDE7CBF701A5963238692B476",
+      "dataset_product_sha256": "7ECBCEC41E0F1E5A51B43A359965CC50DC5586A2B900A378B64032750FEDC949",
+      "preprocess_script_sha256": "61EC05BFA0789A9B3D5F41FB2DE3047472A0649D92C011EC53E86CC957342777",
+      "runner_sha256": "AE6A7ACFBA9F9DFFFA8B891C8277739E01AED7B192C49D612A6F9D13600A4690",
+      "manifest_sha256": "E6FE12BD6B43FCC1C7E56E9EBEE3939F7F82307E870CFCAC713F178C3D64ED37",
+      "spark_image": "sha256:599722640c8a42ff5ecca329a3faa5371b3bd5c752b320776d5cdd1eed3441ac",
+      "spark_image_ref": "apache/spark:3.5.6",
+      "hadoop_image": "sha256:127774dadab40ce84df7ac668a7a8c99945688b3fe336f1388f4477ca33e1529",
+      "hadoop_image_ref": "apache/hadoop:3.4.3",
+      "hostname": "LAPTOP-U2C1RST1",
+      "host_platform": "Windows-11-10.0.26200-SP0",
+      "host_python_version": "3.14.0",
+      "cpu_count": 12,
+      "ram_bytes": 12578578432,
+      "container_cpu_count": 12,
+      "container_ram_bytes": 6059933696,
+      "status": "success",
+      "exit_code": 0,
+      "timeout_seconds": 1800,
+      "wall_clock_seconds": 22.222,
+      "stdout_tail": "==================================================\nFP-GROWTH MARKET BASKET ANALYSIS\n==================================================\n\n===== PARAMETER =====\nMinimum support     : 0.01\nMinimum confidence  : 0.4\nMinimal item/basket : 1\nJumlah partition    : 8\nNama run            : exp_repro_s0p010_c0p40_r02\n\n===== MEMBACA DATA BASKET =====\nPath: hdfs://namenode:9000/user/falah/processed/baskets\nTotal basket pada data : 275,889\nBasket yang dipakai    : 275,889\nBasket tidak dipakai   : 0\n\n===== PEMETAAN PRODUK =====\nProduk terpetakan: 92,015\n\n===== MENJALANKAN FP-GROWTH =====\nProses fit selesai dalam 4.12 detik.\n\n===== FREQUENT ITEMSETS =====\nJumlah frequent itemsets: 50\n\n===== ASSOCIATION RULES =====\nJumlah association rules: 0\n\nTidak ada association rules. Turunkan --min-confidence, misalnya ke 0.2 atau 0.1.\n\n===== MENYIMPAN KE HDFS =====\nFrequent itemsets: hdfs://namenode:9000/user/falah/results/fpgrowth/exp_repro_s0p010_c0p40_r02/frequent_itemsets\nAssociation rules: hdfs://namenode:9000/user/falah/results/fpgrowth/exp_repro_s0p010_c0p40_r02/association_rules\n\n===== MENYIMPAN CSV KE results/ =====\nCSV frequent itemsets : /opt/project/results/fpgrowth/exp_repro_s0p010_c0p40_r02/frequent_itemsets.csv\nCSV association rules : /opt/project/results/fpgrowth/exp_repro_s0p010_c0p40_r02/association_rules.csv\nRingkasan             : /opt/project/results/fpgrowth/exp_repro_s0p010_c0p40_r02/summary.json\n\n==================================================\nRINGKASAN FP-GROWTH\n==================================================\nBasket dipakai        : 275,889\nFrequent itemsets     : 50\nAssociation rules     : 0\nWaktu persiapan       : 9.15 detik\nWaktu fit             : 4.12 detik\nWaktu penyimpanan     : 0.95 detik\nWaktu total           : 18.74 detik\n\nFP-GROWTH SELESAI\n",
+      "stderr_tail": "26/11/27 14:16:12 INFO SparkContext: Running Spark version 3.5.6\n26/11/27 14:16:12 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64\n26/11/27 14:16:12 INFO SparkContext: Java version 11.0.27\n26/11/27 14:16:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n26/11/27 14:16:12 INFO ResourceUtils: ==============================================================\n26/11/27 14:16:12 INFO ResourceUtils: No custom resources configured for spark.driver.\n26/11/27 14:16:12 INFO ResourceUtils: ==============================================================\n26/11/27 14:16:12 INFO SparkContext: Submitted application: FP-Growth-exp_repro_s0p010_c0p40_r02\n26/11/27 14:16:12 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)\n26/11/27 14:16:12 INFO ResourceProfile: Limiting resource is cpu\n26/11/27 14:16:12 INFO ResourceProfileManager: Added ResourceProfile id: 0\n26/11/27 14:16:12 INFO SecurityManager: Changing view acls to: spark\n26/11/27 14:16:12 INFO SecurityManager: Changing modify acls to: spark\n26/11/27 14:16:12 INFO SecurityManager: Changing view acls groups to: \n26/11/27 14:16:12 INFO SecurityManager: Changing modify acls groups to: \n26/11/27 14:16:12 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY\n26/11/27 14:16:12 INFO Utils: Successfully started service 'sparkDriver' on port 38277.\n26/11/27 14:16:12 INFO SparkEnv: Registering MapOutputTracker\n26/11/27 14:16:12 INFO SparkEnv: Registering BlockManagerMaster\n26/11/27 14:16:12 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information\n26/11/27 14:16:12 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up\n26/11/27 14:16:12 INFO SparkEnv: Registering BlockManagerMasterHeartbeat\n26/11/27 14:16:12 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-d342868d-858d-441a-b0ed-c7acc60095fa\n26/11/27 14:16:12 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB\n26/11/27 14:16:12 INFO SparkEnv: Registering OutputCommitCoordinator\n26/11/27 14:16:12 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI\n26/11/27 14:16:12 INFO Utils: Successfully started service 'SparkUI' on port 4040.\n26/11/27 14:16:13 INFO Executor: Starting executor ID driver on host spark\n26/11/27 14:16:13 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64\n26/11/27 14:16:13 INFO Executor: Java version 11.0.27\n26/11/27 14:16:13 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''\n26/11/27 14:16:13 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@3c835103 for default.\n26/11/27 14:16:13 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41053.\n26/11/27 14:16:13 INFO NettyBlockTransferService: Server created on spark:41053\n26/11/27 14:16:13 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy\n26/11/27 14:16:13 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, spark, 41053, None)\n26/11/27 14:16:13 INFO BlockManagerMasterEndpoint: Registering block manager spark:41053 with 434.4 MiB RAM, BlockManagerId(driver, spark, 41053, None)\n26/11/27 14:16:13 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, spark, 41053, None)\n26/11/27 14:16:13 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, spark, 41053, None)\n26/11/27 14:16:23 WARN FPGrowth: Input data is not cached.\n",
+      "timeout_cleanup_commands": [],
+      "spark_processes_after_timeout": "not applicable",
+      "parameters": {
+        "min_support": 0.01,
+        "min_confidence": 0.4,
+        "min_items_per_basket": 1,
+        "num_partitions": 8,
+        "repetition": 2
+      }
+    }
+  },
+  "timeout_run": {
+    "summary_note": "Folder exp_test_timeout dihapus setelah metadata diinspeksi.",
+    "metadata": {
+      "run_name": "exp_test_timeout",
+      "command": "docker exec -w /opt/project -e PYTHONPATH=/tmp/python-packages bigdata-spark /opt/spark/bin/spark-submit --master local[*] /opt/project/scripts/fpgrowth_analysis.py --results-dir /opt/project/results/fpgrowth --min-support 0.01 --min-confidence 0.4 --min-items-per-basket 1 --num-partitions 8 --run-name exp_test_timeout",
+      "timestamp_utc": "2026-11-27T14:16:38.569419+00:00",
+      "git_branch": "anggota-4-eksperimen",
+      "git_commit": "4a11dc8c587faa98f102f3338e30f361bf0d9496",
+      "script_sha256": "913070F942C6B38FA4DF3FADB5362C8FB4A42B783DC8BB57D73B8FEF2DB29E60",
+      "dataset_transaction_sha256": "3A685C0729CEF664D634486189F774518B84F53CDE7CBF701A5963238692B476",
+      "dataset_product_sha256": "7ECBCEC41E0F1E5A51B43A359965CC50DC5586A2B900A378B64032750FEDC949",
+      "preprocess_script_sha256": "61EC05BFA0789A9B3D5F41FB2DE3047472A0649D92C011EC53E86CC957342777",
+      "runner_sha256": "AE6A7ACFBA9F9DFFFA8B891C8277739E01AED7B192C49D612A6F9D13600A4690",
+      "manifest_sha256": "E6FE12BD6B43FCC1C7E56E9EBEE3939F7F82307E870CFCAC713F178C3D64ED37",
+      "spark_image": "sha256:599722640c8a42ff5ecca329a3faa5371b3bd5c752b320776d5cdd1eed3441ac",
+      "spark_image_ref": "apache/spark:3.5.6",
+      "hadoop_image": "sha256:127774dadab40ce84df7ac668a7a8c99945688b3fe336f1388f4477ca33e1529",
+      "hadoop_image_ref": "apache/hadoop:3.4.3",
+      "hostname": "LAPTOP-U2C1RST1",
+      "host_platform": "Windows-11-10.0.26200-SP0",
+      "host_python_version": "3.14.0",
+      "cpu_count": 12,
+      "ram_bytes": 12578578432,
+      "container_cpu_count": 12,
+      "container_ram_bytes": 6059933696,
+      "status": "timeout",
+      "exit_code": null,
+      "timeout_seconds": 5,
+      "wall_clock_seconds": 6.481,
+      "stdout_tail": "==================================================\nFP-GROWTH MARKET BASKET ANALYSIS\n==================================================\n\n===== PARAMETER =====\nMinimum support     : 0.01\nMinimum confidence  : 0.4\nMinimal item/basket : 1\nJumlah partition    : 8\nNama run            : exp_test_timeout\n\n===== MEMBACA DATA BASKET =====\nPath: hdfs://namenode:9000/user/falah/processed/baskets\n",
+      "stderr_tail": "26/11/27 14:16:41 INFO SparkContext: Running Spark version 3.5.6\n26/11/27 14:16:41 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64\n26/11/27 14:16:41 INFO SparkContext: Java version 11.0.27\n26/11/27 14:16:41 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n26/11/27 14:16:41 INFO ResourceUtils: ==============================================================\n26/11/27 14:16:41 INFO ResourceUtils: No custom resources configured for spark.driver.\n26/11/27 14:16:41 INFO ResourceUtils: ==============================================================\n26/11/27 14:16:41 INFO SparkContext: Submitted application: FP-Growth-exp_test_timeout\n26/11/27 14:16:41 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)\n26/11/27 14:16:41 INFO ResourceProfile: Limiting resource is cpu\n26/11/27 14:16:41 INFO ResourceProfileManager: Added ResourceProfile id: 0\n26/11/27 14:16:40 INFO SecurityManager: Changing view acls to: spark\n26/11/27 14:16:40 INFO SecurityManager: Changing modify acls to: spark\n26/11/27 14:16:40 INFO SecurityManager: Changing view acls groups to: \n26/11/27 14:16:40 INFO SecurityManager: Changing modify acls groups to: \n26/11/27 14:16:40 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY\n26/11/27 14:16:40 INFO Utils: Successfully started service 'sparkDriver' on port 46783.\n26/11/27 14:16:40 INFO SparkEnv: Registering MapOutputTracker\n26/11/27 14:16:40 INFO SparkEnv: Registering BlockManagerMaster\n26/11/27 14:16:40 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information\n26/11/27 14:16:40 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up\n26/11/27 14:16:40 INFO SparkEnv: Registering BlockManagerMasterHeartbeat\n26/11/27 14:16:40 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-9536f7cd-6362-4108-863b-c9e1d0386ceb\n26/11/27 14:16:40 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB\n26/11/27 14:16:40 INFO SparkEnv: Registering OutputCommitCoordinator\n26/11/27 14:16:40 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI\n26/11/27 14:16:40 INFO Utils: Successfully started service 'SparkUI' on port 4040.\n26/11/27 14:16:40 INFO Executor: Starting executor ID driver on host spark\n26/11/27 14:16:40 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64\n26/11/27 14:16:40 INFO Executor: Java version 11.0.27\n26/11/27 14:16:40 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''\n26/11/27 14:16:40 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@41b82fce for default.\n26/11/27 14:16:40 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 44453.\n26/11/27 14:16:40 INFO NettyBlockTransferService: Server created on spark:44453\n26/11/27 14:16:40 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy\n26/11/27 14:16:40 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, spark, 44453, None)\n26/11/27 14:16:40 INFO BlockManagerMasterEndpoint: Registering block manager spark:44453 with 434.4 MiB RAM, BlockManagerId(driver, spark, 44453, None)\n26/11/27 14:16:40 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, spark, 44453, None)\n26/11/27 14:16:40 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, spark, 44453, None)\n",
+      "timeout_cleanup_commands": [
+        "pkill -9 -f spark-submit || true",
+        "pkill -9 -f org.apache.spark.deploy.SparkSubmit || true"
+      ],
+      "spark_processes_after_timeout": "none",
+      "parameters": {
+        "min_support": 0.01,
+        "min_confidence": 0.4,
+        "min_items_per_basket": 1,
+        "num_partitions": 8,
+        "repetition": 1
+      }
+    },
+    "metadata_file": "results/fpgrowth/exp_test_timeout/_meta.json (captured before folder removal)"
+  },
+  "aggregate_csv": {
+    "path": "results/fpgrowth/_summary/experiment_runs.csv",
+    "rows": [
+      {
+        "run_name": "exp_repro_s0p010_c0p40_r02",
+        "status": "success",
+        "exit_code": "0",
+        "timeout_seconds": "1800",
+        "wall_clock_seconds": "22.222",
+        "min_support": "0.01",
+        "min_confidence": "0.4",
+        "min_items_per_basket": "1",
+        "num_partitions": "8",
+        "repetition": "2",
+        "timestamp_utc": "2026-11-27T14:16:08.953630+00:00",
+        "git_commit": "4a11dc8c587faa98f102f3338e30f361bf0d9496"
+      },
+      {
+        "run_name": "exp_test_timeout",
+        "status": "timeout",
+        "exit_code": "",
+        "timeout_seconds": "5",
+        "wall_clock_seconds": "6.481",
+        "min_support": "0.01",
+        "min_confidence": "0.4",
+        "min_items_per_basket": "1",
+        "num_partitions": "8",
+        "repetition": "1",
+        "timestamp_utc": "2026-11-27T14:16:38.569419+00:00",
+        "git_commit": "4a11dc8c587faa98f102f3338e30f361bf0d9496"
+      }
+    ]
+  },
+  "guard_tests": {
+    "forbidden_names": {
+      "baseline": {
+        "command": "python scripts/run_fpgrowth_experiments.py --run baseline",
+        "exit_code": 2,
+        "stdout": "",
+        "stderr": "ERROR: nama run terlarang: baseline. Gunakan nama run eksperimen yang diawali exp_ atau sens_.\n"
+      },
+      "confidence_02": {
+        "command": "python scripts/run_fpgrowth_experiments.py --run confidence_02",
+        "exit_code": 2,
+        "stdout": "",
+        "stderr": "ERROR: nama run terlarang: confidence_02. Gunakan nama run eksperimen yang diawali exp_ atau sens_.\n"
+      }
+    },
+    "existing_output": {
+      "command": "python scripts/run_fpgrowth_experiments.py --run exp_repro_s0p010_c0p40_r02",
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "ERROR: Folder output sudah ada, run ditolak: C:\\Source-Code\\python\\bigdata-fp\\results\\fpgrowth\\exp_repro_s0p010_c0p40_r02\n"
+    },
+    "dry_run_new_output": {
+      "command": "python scripts/run_fpgrowth_experiments.py --run exp_repro_s0p010_c0p40_r03 --dry-run",
+      "exit_code": 0,
+      "stdout": "[DRY RUN]\nrun_name: exp_repro_s0p010_c0p40_r03\ncommand: docker exec -w /opt/project -e PYTHONPATH=/tmp/python-packages bigdata-spark /opt/spark/bin/spark-submit --master local[*] /opt/project/scripts/fpgrowth_analysis.py --results-dir /opt/project/results/fpgrowth --min-support 0.01 --min-confidence 0.4 --min-items-per-basket 1 --num-partitions 8 --run-name exp_repro_s0p010_c0p40_r03\ntimeout_seconds: 1800\n",
+      "stderr": ""
+    }
+  },
+  "integrity": {
+    "baseline_and_confidence_02_diff": {
+      "command": "git diff --exit-code -- results/fpgrowth/baseline results/fpgrowth/confidence_02",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "frozen_scripts_and_compose_diff": {
+      "command": "git diff --exit-code 2ffaf33 -- scripts/fpgrowth_analysis.py scripts/preprocess_data.py docker-compose.yml",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "reproduction_commit_36dc568": {
+      "command": "git show --stat --oneline 36dc568",
+      "exit_code": 0,
+      "stdout": "36dc568 results: reproduce FP-Growth baseline Fase 1\n docs/CATATAN_ANGGOTA4.md                           | 54 ++++++++++++++++++++++\n docs/TODO_ANGGOTA4_EKSPERIMEN.md                   |  3 ++\n .../association_rules.csv                          |  3 ++\n .../frequent_itemsets.csv                          | 51 ++++++++++++++++++++\n .../exp_repro_s0p010_c0p20_r01/summary.json        | 29 ++++++++++++\n .../association_rules.csv                          |  1 +\n .../frequent_itemsets.csv                          | 51 ++++++++++++++++++++\n .../exp_repro_s0p010_c0p40_r01/summary.json        | 29 ++++++++++++\n 8 files changed, 221 insertions(+)\n",
+      "stderr": ""
+    },
+    "git_log": {
+      "command": "git log --oneline -6",
+      "exit_code": 0,
+      "stdout": "4a11dc8 feat(anggota4): tambah manifest skenario dan runner eksperimen\n3d86d4c docs: hilangkan trailing whitespace Fase 1\n36dc568 results: reproduce FP-Growth baseline Fase 1\n17ffb3c docs: catat status koordinasi baseline Anggota 4\n236c1e4 docs: tambah audit dan rencana eksperimen Anggota 4\n2ffaf33 Merge pull request #1 from septian169/anggota-2-preprocessing\n",
+      "stderr": ""
+    }
+  }
+}

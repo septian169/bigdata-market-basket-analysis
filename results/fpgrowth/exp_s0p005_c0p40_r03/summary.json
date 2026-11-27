@@ -1,0 +1,29 @@
+{
+  "run_name": "exp_s0p005_c0p40_r03",
+  "parameters": {
+    "min_support": 0.005,
+    "min_confidence": 0.4,
+    "min_items_per_basket": 1,
+    "num_partitions": 8
+  },
+  "data": {
+    "baskets_total": 275889,
+    "baskets_used": 275889,
+    "frequent_itemsets": 145,
+    "association_rules": 3
+  },
+  "timing_seconds": {
+    "prepare": 8.076,
+    "fit": 3.706,
+    "labeling": 4.163,
+    "collect_rules": 2.488,
+    "write_hdfs": 1.456,
+    "total": 22.622
+  },
+  "paths": {
+    "baskets_input": "hdfs://namenode:9000/user/falah/processed/baskets",
+    "itemsets_hdfs": "hdfs://namenode:9000/user/falah/results/fpgrowth/exp_s0p005_c0p40_r03/frequent_itemsets",
+    "rules_hdfs": "hdfs://namenode:9000/user/falah/results/fpgrowth/exp_s0p005_c0p40_r03/association_rules",
+    "csv_dir": "/opt/project/results/fpgrowth/exp_s0p005_c0p40_r03"
+  }
+}

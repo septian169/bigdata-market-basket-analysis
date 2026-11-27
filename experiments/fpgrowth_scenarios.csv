@@ -1,0 +1,26 @@
+run_name,min_support,min_confidence,min_items_per_basket,num_partitions,repetition,note
+exp_repro_s0p010_c0p40_r01,0.010,0.40,1,8,1,reproduksi baseline
+exp_repro_s0p010_c0p40_r02,0.010,0.40,1,8,2,reproduksi baseline
+exp_repro_s0p010_c0p40_r03,0.010,0.40,1,8,3,reproduksi baseline
+exp_repro_s0p010_c0p20_r01,0.010,0.20,1,8,1,reproduksi confidence_02
+exp_repro_s0p010_c0p20_r02,0.010,0.20,1,8,2,reproduksi confidence_02
+exp_repro_s0p010_c0p20_r03,0.010,0.20,1,8,3,reproduksi confidence_02
+exp_s0p005_c0p40_r01,0.005,0.40,1,8,1,pilot support rendah
+exp_s0p005_c0p20_r01,0.005,0.20,1,8,1,pilot support rendah
+exp_s0p0025_c0p40_r01,0.0025,0.40,1,8,1,pilot support rendah
+exp_s0p0025_c0p20_r01,0.0025,0.20,1,8,1,pilot support rendah
+exp_s0p001_c0p40_r01,0.001,0.40,1,8,1,pilot support rendah - pantau OOM
+exp_s0p001_c0p20_r01,0.001,0.20,1,8,1,pilot support rendah - pantau OOM
+exp_s0p010_c0p50_r01,0.010,0.50,1,8,1,grid confidence
+exp_s0p010_c0p30_r01,0.010,0.30,1,8,1,grid confidence
+exp_s0p010_c0p10_r01,0.010,0.10,1,8,1,grid confidence
+exp_s0p005_c0p40_r02,0.005,0.40,1,8,2,grid support 2 rep
+exp_s0p005_c0p40_r03,0.005,0.40,1,8,3,grid support 3 rep
+exp_s0p005_c0p20_r02,0.005,0.20,1,8,2,grid support 2 rep
+exp_s0p005_c0p20_r03,0.005,0.20,1,8,3,grid support 3 rep
+exp_s0p0025_c0p40_r02,0.0025,0.40,1,8,2,grid support 2 rep
+exp_s0p0025_c0p40_r03,0.0025,0.40,1,8,3,grid support 3 rep
+exp_s0p0025_c0p20_r02,0.0025,0.20,1,8,2,grid support 2 rep
+exp_s0p0025_c0p20_r03,0.0025,0.20,1,8,3,grid support 3 rep
+sens_s0p005_c0p20_min2_r01,0.005,0.20,2,8,1,sensitivitas min_items=2
+sens_s0p005_c0p20_min2_r02,0.005,0.20,2,8,2,sensitivitas min_items=2
