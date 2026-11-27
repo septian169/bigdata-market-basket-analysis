@@ -465,7 +465,7 @@ Lapis kedua adalah kesamaan isi melalui sidik jari kriptografis. Berkas `HASH` (
 
 **Kekuatan bukti yang tidak seragam [INTERPRETASI].** Pembuktian terkuat ada pada support 0.010 karena diuji pada lima level confidence. Pada support 0.005 dan 0.0025 bukti hanya mencakup dua level. Kesimpulan H2 tetap berlaku untuk level yang tersedia, tetapi klaim bahwa sifat ini berlaku umum pada seluruh rentang confidence tidak dapat diperluas melebihi data yang ada. Batasan cakupan grid ini dinyatakan kembali pada Bagian 4.
 
-**Implikasi metodologis [INTERPRETASI].** Hasil ini sesuai dengan arsitektur dua tahap FP-Growth: tahap pertama menambang frequent itemset dengan `minSupport` sebagai satu-satunya penyaring, tahap kedua membentuk rule dari itemset tersebut dengan `minConfidence` sebagai penyaring. Konsekuensi praktisnya penting untuk perencanaan eksperimen lanjutan: mengubah `minConfidence` adalah cara yang murah untuk mengatur volume rule tanpa menambah beban penambangan itemset, sedangkan menurunkan `minSupport` selalu menambah beban di kedua tahap. Inilah dasar rekomendasi titik operasi pada Sub-bab 3.8.
+**Implikasi metodologis [INTERPRETASI].** Hasil ini sesuai dengan arsitektur dua tahap FP-Growth: tahap pertama menambang frequent itemset dengan `minSupport` sebagai satu-satunya penyaring, tahap kedua membentuk rule dari itemset tersebut dengan `minConfidence` sebagai penyaring. Konsekuensi praktisnya penting untuk perencanaan eksperimen lanjutan: mengubah `minConfidence` adalah cara yang murah untuk mengatur volume rule tanpa menambah beban penambangan itemset, sedangkan menurunkan `minSupport` selalu menambah beban di kedua tahap. Inilah dasar pilihan titik operasi pada Sub-bab 3.8.
 
 ### 3.3 H3 - Trade-off antara cakupan dan kekuatan asosiasi
 
@@ -585,19 +585,21 @@ Konsekuensi metodologisnya tegas: **peringkat lift global tidak dapat dijadikan 
 
 **[INTERPRETASI]** Perbedaan sekitar 9 sampai 10 detik pada kasus kedua lebih besar daripada perbedaan median antar level support, sehingga efek urutan eksekusi tidak dapat diabaikan. Konsekuensi praktisnya: **perbandingan runtime antar skenario harus didasarkan pada median dari beberapa repetisi dan harus menyebutkan jumlah observasinya.** Itulah alasan Tabel 3 memuat kolom `n run`, `n_internal`, dan `n_wall` secara eksplisit, dan alasan dua skenario support 0.010 hanya memiliki 2 observasi wall-clock. Untuk perbandingan yang lebih bersih, waktu internal `labeling` dan `collect_rules` dari `summary.json` lebih informatif mengenai lokasi beban, karena tidak mencakup startup JVM, dengan catatan anomali clock di atas.
 
-### 3.8 Interpretasi bisnis dan rekomendasi titik operasi
+### 3.8 Interpretasi bisnis dan pilihan titik operasi berdasarkan kriteria
 
 **[INTERPRETASI]** Sub-bab ini merangkum implikasi praktis. Seluruh pernyataan di sini bersifat interpretatif dan bergantung pada keterbatasan pada Bagian 4.
 
 **Temuan yang paling layak ditindaklanjuti: asosiasi buah terhadap BANANAS.** Delapan asosiasi unik dengan confidence 0,43 sampai 0,51, lift 3,99 sampai 4,75, dan support count 697 sampai 2.347 basket (`PANEL`). Pola ini koheren secara semantik (semuanya buah menuju satu buah), stabil terhadap perubahan support (tiga asosiasi muncul identik pada dua level support), dan lolos ambang confidence konservatif 0,40. Untuk keperluan *cross-merchandising*, pola ini lebih dapat dipertanggungjawabkan daripada peringkat lift global, dengan catatan bahwa ini adalah usulan berbasis asosiasi historis dan bukan hasil uji intervensi penjualan.
 
-**Rekomendasi titik operasi berdasarkan tujuan:**
+**Pilihan titik operasi berdasarkan kriteria.** Tidak ada satu konfigurasi "optimal" universal; pilihan bergantung pada kriteria yang didefinisikan. Kriteria yang umum dalam praktik adalah: (a) recall maksimum untuk eksplorasi, (b) ambang minimum confidence untuk jaminan kualitas asosiasi, dan (c) pertimbangan waktu eksekusi. Tiga skenario di bawah menyajikan data konkret yang memungkinkan pembaca memilih sesuai prioritas masing-masing.
 
-| Tujuan | `minSupport` | `minConfidence` | Alasan berbasis data |
-|---|---:|---:|---|
-| Penelusuran kandidat (recall tinggi) | 0.0025 | 0.20 | Menghasilkan 54 rule, terbanyak pada grid (`T2`). Wajib disaring manual untuk membuang varian SKU. |
-| Analisis bisnis terarah | 0.0025 | 0.40 | Menghasilkan 8 rule yang seluruhnya lolos ambang confidence, yaitu panel buah terhadap BANANAS (`T2`, `PANEL`). Volume kecil sehingga seluruh rule dapat direview manual. |
-| Reproduksi baseline | 0.010 | 0.40 | 0 rule (`T1`). Sah dan dapat dipertahankan sebagai titik acuan, bukan sebagai konfigurasi untuk analisis bisnis. |
+| Kriteria | `minSupport` | `minConfidence` | Rule | lift median | wall-clock median (s) | Catatan |
+|---|---:|---:|---:|---:|---:|---|
+| Recall maksimum | 0.0025 | 0.20 | **54** (`T2`) | 2,7836 (`T2`) | 36,36 (`T3`) | Terbanyak pada grid. Ambang 0.20 memuat rule dengan confidence 0,2954 sampai 0,3945; wajib disaring manual untuk membuang varian SKU yang kedekatannya artefaktual (Sub-bab 3.7.3). |
+| Bisnis terarah (conf ≥ 0,40) | 0.0025 | 0.40 | **8** (`T2`) | 4,1701 (`T2`) | 31,75 (`T3`) | Seluruh 8 rule lolos ambang 0,40; support count 697 sampai 2.347 basket (`PANEL`). Lift 3,99 sampai 4,75. Volume kecil sehingga seluruh rule dapat direview manual. Tiga asosiasi terkonfirmasi identik pada support 0.005 dan 0.0025. |
+| Reproduksi baseline | 0.010 | 0.40 | **0** (`T1`) | — | 18,74 (`T3`) | 0 rule secara aritmetika sah (Sub-bab 3.5). Titik acuan, bukan konfigurasi untuk analisis bisnis. |
+
+Catatan: wall-clock adalah median dari 3 run pada single-node `local[*]`, bukan waktu absolut (K1). Perbandingan antar baris hanya berarti pada mesin ini.
 
 **Hal yang tidak direkomendasikan.** Menggunakan `lift_max` global sebagai kriteria pemilihan parameter, karena nilai maksimum pada support 0.0025 berasal dari varian kemasan produk yang sama (Sub-bab 3.7.3). Menggunakan `minSupport = 0.001`, karena gagal dengan OOM pada lingkungan ini (Sub-bab 3.4).
 
@@ -730,7 +732,8 @@ Nilai konteks dataset yang **tidak** berasal dari eksperimen ini - 92.015 produk
 2. **Nomor tabel dan gambar.** Apakah penomoran Tabel 1 sampai 5 dan Gambar 1 dapat langsung dipakai, atau perlu disesuaikan dengan penomoran berjalan laporan kelompok.
 3. **Penempatan Gambar 1.** Berkas `results/fpgrowth/_summary/figures/fruit_to_bananas_confidence.png` dirujuk dengan path relatif `../results/fpgrowth/_summary/figures/fruit_to_bananas_confidence.png` (relatif terhadap `docs/`). Konfirmasi apakah path ini sesuai dengan struktur laporan akhir, atau perlu disalin ke direktori aset.
 4. **Kedalaman Bagian 3.** Bagian Pembahasan cukup panjang karena memuat lima hipotesis dan empat penjelasan pola. Konfirmasi apakah perlu diringkas untuk laporan kelompok, dan bila ya, sub-bab mana yang diprioritaskan.
-5. **Status draft.** Dokumen ini berstatus draft Fase 7 dan **belum** dibuat pull request. Konfirmasi apakah diperlukan perubahan sebelum pengajuan PR.
+5. **Hapus meta-konten saat integrasi.** Bagian 0 ("Cara Membaca Dokumen Ini") adalah meta-konten untuk reviewer internal dan panduan membaca laporan ini secara mandiri; bukan bagian dari laporan kelompok. Bagian 6 ("Ringkasan Eksekutif") juga meta-konten; substansinya sudah tercakup di Bagian 3 (Pembahasan) dan akan menjadi bahan Kesimpulan yang ditulis Anggota 5. **Kedua bagian ini harus dihapus saat integrasi ke laporan kelompok.**
+6. **Status draft.** Dokumen ini berstatus draft Fase 7 dan **belum** dibuat pull request. Konfirmasi apakah diperlukan perubahan sebelum pengajuan PR.
 
 ---
 
