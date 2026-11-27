@@ -42,8 +42,8 @@ Kedua konfirmasi di atas dicatat sebagai **pending** dan belum boleh dianggap te
 
 ## Fase 1 — Verifikasi Lingkungan & Reproduksi Baseline
 
-**Tanggal:** 27 November 2026  
-**Branch eksperimen:** `anggota-4-eksperimen`  
+**Tanggal:** 27 November 2026
+**Branch eksperimen:** `anggota-4-eksperimen`
 **Commit dokumen:** `17ffb3c` (guard diff terhadap baseline `2ffaf33`)
 
 ### Lingkungan yang diverifikasi
