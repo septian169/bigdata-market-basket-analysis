@@ -106,7 +106,7 @@ Proyek dikerjakan oleh lima mahasiswa.
 | 3       | Falah           | Spark dan preprocessing   |
 | 4       |  Dhani          | FP-Growth dan Spark Mlib  |
 | 5       | Novanda         | Eksperimen dan Evaluasi   |
-| 5       | Fiqih           | Integrasi dan dokumentasi |
+| 6       | Fiqih           | Integrasi dan dokumentasi |
 
 ## 8. Status Pengembangan
 
