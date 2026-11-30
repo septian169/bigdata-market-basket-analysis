@@ -99,13 +99,14 @@ bigdata-market-basket-analysis/
 
 Proyek dikerjakan oleh lima mahasiswa.
 
-| Anggota | Nama | Tanggung Jawab            |
-| ------- | ---- | ------------------------- |
-| 1       | TBD  | Dataset dan eksplorasi    |
-| 2       | TBD  | Hadoop dan HDFS           |
-| 3       | TBD  | Spark dan preprocessing   |
-| 4       | TBD  | FP-Growth dan evaluasi    |
-| 5       | TBD  | Integrasi dan dokumentasi |
+| Anggota | Nama            | Tanggung Jawab            |
+| ------- | ------          | ------------------------- |
+| 1       | Novanda & Yudis | Dataset dan eksplorasi    |
+| 2       | Yudis           | Hadoop dan HDFS           |
+| 3       | Falah           | Spark dan preprocessing   |
+| 4       |  Dhani          | FP-Growth dan Spark Mlib  |
+| 5       | Novanda         | Eksperimen dan Evaluasi   |
+| 5       | Fiqih           | Integrasi dan dokumentasi |
 
 ## 8. Status Pengembangan
 
